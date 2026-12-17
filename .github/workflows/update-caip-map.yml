@@ -1,4 +1,4 @@
-name: Generate Uniswap Token List and Upload to S3
+name: Generate Uniswap Token List
 
 on:
   push:
@@ -7,13 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
-
-env:
-  AWS_REGION: us-east-2
-  S3_BUCKET_NAME: static.cx.metamask.io
-  S3_PATH: metamask-uniswap-tokenlist.json
 
 jobs:
   generate-uniswap-list:
@@ -31,14 +25,8 @@ jobs:
       - name: Generate Uniswap standard token list
         run: node generate-multichain-uniswap-standard-list.js
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      - name: Upload generated token list
+        uses: actions/upload-artifact@v4
         with:
-          role-to-assume: ${{ vars.S3_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Upload to S3
-        run: |
-          echo "Uploading tokenlist to S3..."
-          aws s3 cp metamask-uniswap-tokenlist.json s3://${{ env.S3_BUCKET_NAME }}/${{ env.S3_PATH }} --cache-control "max-age=3600"
-          echo "Upload complete"
+          name: metamask-uniswap-tokenlist
+          path: metamask-uniswap-tokenlist.json
